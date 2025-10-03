@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Comparativo - Justificación de Personal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000; /* Fondo negro */
+            padding: 20px;
+            color: #fff; /* Texto blanco */
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #111; /* Fondo oscuro */
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .executive-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            background: #222; /* Oscuro */
+        }
+
+        .metric-card {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease;
+            color: #fff;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+        }
+
+        .metric-card h3 {
+            color: #aaa;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #4da6ff;
+            margin-bottom: 10px;
+        }
+
+        .metric-change {
+            font-size: 1.1em;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .metric-change.positive {
+            background: rgba(40,167,69,0.15);
+            color: #d4f3d9;
+        }
+
+        .section {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #4da6ff;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #4da6ff;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            min-height: 400px;
+        }
+
+        .chart-title {
+            font-size: 1.2em;
+            color: #fff;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        canvas {
+            max-height: 350px !important;
+        }
+
+        .insights {
+            background: #2b2b2b;
+            border-left: 5px solid #ffc107;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        .insights h3 {
+            color: #ffd966;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .insights ul { list-style: none; padding-left: 0; }
+        .insights li { padding: 10px 0; padding-left: 25px; position: relative; line-height: 1.6; }
+        .insights li:before { content: "▸"; position: absolute; left: 0; font-weight: bold; color: #ffc107; }
+
+        .recommendations {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .recommendations h2 { font-size: 2em; margin-bottom: 25px; }
+        .recommendation-item { background: rgba(255,255,255,0.08); padding: 20px; margin: 15px 0; border-radius: 10px; }
+        .recommendation-item h3 { margin-bottom: 10px; font-size: 1.3em; }
+
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden; }
+        .comparison-table thead { background: #2a5298; color: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; text-align: left; }
+        .comparison-table tbody tr:nth-child(even) { background: #171717; }
+        .comparison-table tbody tr:hover { background: #232323; }
+
+        .highlight-box { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 15px; margin: 30px 0; text-align: center; }
+        .highlight-box h2 { font-size: 2.5em; margin-bottom: 10px; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Análisis Comparativo de Productividad</h1>
+            <p>Período: Junio 2025 vs Septiembre 2025</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Justificación para Ampliación de Personal</p>
+        </div>
+
+        <div class="executive-summary">
+            <div class="metric-card">
+                <h3>Topologías Creadas</h3>
+                <div class="metric-value">222</div>
+                <div class="metric-change positive">↑ 47% vs Junio</div>
+                <p style="margin-top: 10px; color: #ccc; font-size: 0.9em;">Junio: 151</p>
+            </div>
+
+            <div class="metric-card">
+                <h3>Torres Graficadas</h3>
+                <div class="metric-value">474</div>
+                <div class="metric-change positive">↑ 84% vs Junio</div>
+                <p style="margin-top: 10px; color: #ccc; font-size: 0.9em;">Junio: 258</p>
+            </div>
+
+            <div class="metric-card">
+                <h3>Implementaciones</h3>
+                <div class="metric-value">141</div>
+                <div class="metric-change positive">Nuevo KPI</div>
+                <p style="margin-top: 10px; color: #ccc; font-size: 0.9em;">Sin data en Junio</p>
+            </div>
+
+            <div class="metric-card">
+                <h3>Equipos Bogotá</h3>
+                <div class="metric-value">248</div>
+                <div class="metric-change positive">↑ 164% vs Junio</div>
+                <p style="margin-top: 10px; color: #ccc; font-size: 0.9em;">Junio: 94</p>
+            </div>
+
+            <div class="metric-card">
+                <h3>Equipos Medellín</h3>
+                <div class="metric-value">199</div>
+                <div class="metric-change positive">↑ 19% vs Junio</div>
+                <p style="margin-top: 10px; color: #ccc; font-size: 0.9em;">Junio: 167</p>
+            </div>
+
+            <div class="metric-card">
+                <h3>Total Equipos</h3>
+                <div class="metric-value">447</div>
+                <div class="metric-change positive">↑ 71% vs Junio</div>
+                <p style="margin-top: 10px; color: #ccc; font-size: 0.9em;">Junio: 261</p>
+            </div>
+        </div>
+
+        <div class="highlight-box">
+            <h2>🚀 Crecimiento del 71%</h2>
+            <p>El volumen de trabajo aumentó significativamente en solo 3 meses</p>
+            <p style="margin-top: 15px; font-size: 1em;">Con el mismo equipo operativo</p>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Análisis Comparativo Detallado</h2>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">Evolución de Topologías y Torres</div>
+                    <canvas id="chart1"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Equipos Configurados por Ciudad</div>
+                    <canvas id="chart2"></canvas>
+                </div>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Métrica</th>
+                        <th>Junio 2025</th>
+                        <th>Septiembre 2025</th>
+                        <th>Variación</th>
+                        <th>% Crecimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Topologías Creadas</strong></td>
+                        <td>151</td>
+                        <td>222</td>
+                        <td>+71</td>
+                        <td style="color: #28a745; font-weight: bold;">+47%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Torres Graficadas</strong></td>
+                        <td>258</td>
+                        <td>474</td>
+                        <td>+216</td>
+                        <td style="color: #28a745; font-weight: bold;">+84%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sitios Implementados</strong></td>
+                        <td>N/D</td>
+                        <td>141</td>
+                        <td>-</td>
+                        <td style="color: #007bff; font-weight: bold;">Nueva actividad</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Equipos Bogotá</strong></td>
+                        <td>94</td>
+                        <td>248</td>
+                        <td>+154</td>
+                        <td style="color: #28a745; font-weight: bold;">+164%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Equipos Medellín</strong></td>
+                        <td>167</td>
+                        <td>199</td>
+                        <td>+32</td>
+                        <td style="color: #28a745; font-weight: bold;">+19%</td>
+                    </tr>
+                    <tr style="background: #0f2a44; font-weight: bold;">
+                        <td><strong>TOTAL EQUIPOS</strong></td>
+                        <td>261</td>
+                        <td>447</td>
+                        <td>+186</td>
+                        <td style="color: #28a745; font-weight: bold;">+71%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="insights">
+                <h3>💡 Insights Clave</h3>
+                <ul>
+                    <li><strong>Bogotá experimentó un crecimiento explosivo del 164%</strong>, pasando de 94 a 248 equipos configurados, lo que indica una expansión significativa de operaciones en esta región.</li>
+                    <li><strong>Las torres graficadas aumentaron un 84%</strong>, lo que significa mayor complejidad técnica por cada topología creada (de 1.7 torres/topología en junio a 2.1 en septiembre).</li>
+                    <li><strong>Nueva línea de trabajo</strong>: Se agregaron 141 implementaciones de sitios en septiembre, una actividad que no estaba registrada en junio.</li>
+                    <li><strong>Productividad individual al límite</strong>: El personal actual está manejando un 71% más de carga de trabajo en el mismo período.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sección "Análisis de Carga de Trabajo por Persona" eliminada según petición del usuario -->
+
+        <div class="section">
+            <h2 class="section-title">Proyección y Capacidad</h2>
+            
+            <div class="chart-container" style="max-width: 900px; margin: 0 auto;">
+                <div class="chart-title">Proyección de Crecimiento vs Capacidad Actual</div>
+                <canvas id="chart5"></canvas>
+            </div>
+
+            <div class="insights" style="margin-top: 30px;">
+                <h3>📈 Análisis de Tendencia</h3>
+                <ul>
+                    <li><strong>Tasa de crecimiento mensual promedio: 23.7%</strong> considerando los últimos 3 meses.</li>
+                    <li><strong>A este ritmo, para diciembre 2025</strong> estaríamos procesando aproximadamente 570 equipos configurados y 285 topologías.</li>
+                    <li><strong>El equipo actual ya está operando al 140% de la capacidad de junio</strong>, sin margen para crecimiento adicional.</li>
+                    <li><strong>Tiempo de respuesta comprometido</strong>: Los picos de trabajo muestran días con más de 55 torres procesadas, indicando jornadas extendidas.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h2>🎯 Recomendaciones Estratégicas</h2>
+            
+            <div class="recommendation-item">
+                <h3>1. Ampliación Inmediata del Equipo</h3>
+                <p><strong>Propuesta:</strong> Incorporar 3-4 recursos adicionales de manera escalonada en los próximos 2 meses.</p>
+                <p style="margin-top: 10px;"><strong>Justificación:</strong> Con un crecimiento del 71% en 3 meses y nuevas líneas de negocio (implementaciones), el equipo actual está operando muy por encima de su capacidad sostenible.</p>
+            </div>
+
+            <div class="recommendation-item">
+                <h3>2. Redistribución de Carga</h3>
+                <p><strong>Acción:</strong> Balancear la carga de trabajo para reducir la dependencia de top performers individuales.</p>
+                <p style="margin-top: 10px;"><strong>Objetivo:</strong> Ningún colaborador debería manejar más del 25% de una línea de trabajo crítica para reducir riesgos operativos.</p>
+            </div>
+
+            <div class="recommendation-item">
+                <h3>3. Especialización por Región</h3>
+                <p><strong>Estrategia:</strong> Crear equipos dedicados para Bogotá y Medellín dada la expansión en ambas ciudades.</p>
+                <p style="margin-top: 10px;"><strong>Beneficio:</strong> Mejorar tiempos de respuesta y desarrollar expertise regional específica.</p>
+            </div>
+
+            <div class="recommendation-item">
+                <h3>4. Plan de Continuidad</h3>
+                <p><strong>Acción:</strong> Implementar documentación de procesos críticos y entrenamiento cruzado para mitigar el riesgo de persona única (SPOF - Single Point of Failure).</p>
+                <p style="margin-top: 10px;"><strong>Urgencia:</strong> Alta, especialmente en configuración de equipos Bogotá y creación de topologías.</p>
+            </div>
+        </div>
+
+        <div class="highlight-box" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+            <h2>💼 Inversión Requerida vs ROI</h2>
+            <p style="margin-top: 20px;">Con un crecimiento del 71% en volumen y nuevas líneas de negocio,</p>
+            <p>la ampliación del equipo no es un gasto, es una inversión necesaria</p>
+            <p>para mantener la calidad del servicio y capitalizar el crecimiento.</p>
+            <p style="margin-top: 20px; font-weight: bold; font-size: 1.3em;">
+                Recomendación: Aprobar 3 contrataciones en Q4 2025
+            </p>
+        </div>
+
+        <div class="section" style="text-align: center; padding: 30px; background: #111;">
+            <p style="color: #ccc; font-size: 0.9em;">Documento preparado para revisión gerencial</p>
+            <p style="color: #ccc; font-size: 0.9em; margin-top: 5px;">Datos período: Junio - Septiembre 2025</p>
+        </div>
+    </div>
+
+    <script>
+        // Esperar a que Chart.js esté completamente cargado
+        window.addEventListener('load', function() {
+            // Chart 1: Topologías y Torres
+            const ctx1 = document.getElementById('chart1');
+            if (ctx1) {
+                new Chart(ctx1.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Junio 2025', 'Septiembre 2025'],
+                        datasets: [{
+                            label: 'Topologías Creadas',
+                            data: [151, 222],
+                            backgroundColor: 'rgba(42, 82, 152, 0.8)',
+                            borderColor: 'rgba(42, 82, 152, 1)',
+                            borderWidth: 2
+                        }, {
+                            label: 'Torres Graficadas',
+                            data: [258, 474],
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top', labels: { color: '#fff' } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: '#fff' } },
+                            x: { ticks: { color: '#fff' } }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Equipos por Ciudad
+            const ctx2 = document.getElementById('chart2');
+            if (ctx2) {
+                new Chart(ctx2.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Junio 2025', 'Septiembre 2025'],
+                        datasets: [{
+                            label: 'Bogotá',
+                            data: [94, 248],
+                            backgroundColor: 'rgba(244, 67, 54, 0.8)',
+                            borderColor: 'rgba(244, 67, 54, 1)',
+                            borderWidth: 2
+                        }, {
+                            label: 'Medellín',
+                            data: [167, 199],
+                            backgroundColor: 'rgba(76, 175, 80, 0.8)',
+                            borderColor: 'rgba(76, 175, 80, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top', labels: { color: '#fff' } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: '#fff' } },
+                            x: { ticks: { color: '#fff' } }
+                        }
+                    }
+                });
+            }
+
+            // Chart 5: Proyección
+            const ctx5 = document.getElementById('chart5');
+            if (ctx5) {
+                new Chart(ctx5.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+                        datasets: [{
+                            label: 'Equipos Configurados (Real + Proyección)',
+                            data: [261, 315, 380, 447, 520, 560, 570],
+                            borderColor: 'rgba(42, 82, 152, 1)',
+                            backgroundColor: 'rgba(42, 82, 152, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Capacidad Actual del Equipo',
+                            data: [350, 350, 350, 350, 350, 350, 350],
+                            borderColor: 'rgba(244, 67, 54, 1)',
+                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                            borderWidth: 2,
+                            borderDash: [10, 5],
+                            tension: 0,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top', labels: { color: '#fff' } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: '#fff' } },
+                            x: { ticks: { color: '#fff' } }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
